@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Weather App</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; padding: 40px; }
+    input, button { padding: 10px; font-size: 16px; margin: 5px; }
+    .weather-box { margin-top: 20px; padding: 20px; border: 1px solid #ccc; display: inline-block; border-radius: 8px; }
+  </style>
+  <link rel="icon" href="data:,">
+
+</head>
+<body>
+  <h1>🌤️ Weather App</h1>
+  <input type="text" id="cityInput" placeholder="Enter city name" />
+  <button onclick="getWeather()">Get Weather</button>
+
+  <div id="weatherResult" class="weather-box"></div>
+
+  <script>
+    const API_BASE_URL = window.API_BASE_URL || "";
+
+    async function getWeather() {
+      const city = document.getElementById("cityInput").value || "Delhi";
+      const resultDiv = document.getElementById("weatherResult");
+
+      resultDiv.innerHTML = "⏳ Fetching weather...";
+
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/weather?city=${encodeURIComponent(city)}`);
+
+        if (!response.ok) {
+          throw new Error("City not found or server unavailable");
+        }
+
+        const data = await response.json();
+
+        resultDiv.innerHTML = `
+          <h2>${data.name}, ${data.sys.country}</h2>
+          <p>🌡️ Temp: ${data.main.temp} °C</p>
+          <p>Feels like: ${data.main.feels_like} °C</p>
+          <p>Condition: ${data.weather[0].description}</p>
+          <p>💨 Wind: ${data.wind.speed} m/s</p>
+          <p>Humidity: ${data.main.humidity}%</p>
+        `;
+      } catch (err) {
+        resultDiv.innerHTML = `<p style="color:red;">❌ ${err.message}</p>`;
+      }
+    }
+  </script>
+</body>
+</html>
